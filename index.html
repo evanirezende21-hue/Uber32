@@ -202,15 +202,15 @@
         </div>
 
         <div class="form-group" id="group-plate" style="display: none;">
-          <label>Placa do Veículo / Moto</label>
+          <label>Placa do Veículo</label>
           <input type="text" id="user-plate" placeholder="Ex: ABC-1234" />
         </div>
 
         <div class="form-group" id="group-icon-style" style="display: none;">
-          <label>Escolher Ícone do Veículo no Mapa</label>
+          <label>Escolher Ícone no Mapa</label>
           <select id="user-icon-choice">
+            <option value="sedan" selected>🚗 Carro Sedan Moderno</option>
             <option value="taxi">🟡 Táxi Amarelo Clássico</option>
-            <option value="sedan">🚗 Carro Sedan Moderno</option>
             <option value="suv">🚙 SUV / Carrão</option>
             <option value="moto">🏍️ Moto / Mototáxi</option>
             <option value="pin">📍 Marcador Clássico</option>
@@ -286,11 +286,11 @@
 
     <div class="bottom-card" id="driver-blocked-card" style="display: none; text-align: center; background: #ffebee; border: 1px solid #c62828;">
       <div style="color: #c62828; font-weight: bold; font-size: 16px; margin-bottom: 6px;">🚫 Acesso Suspenso</div>
-      <div class="info-text" id="driver-blocked-text" style="color: #b71c1c;">Sua conta foi suspensa pelo administrador. Entre em contato para regularizar seu acesso.</div>
+      <div class="info-text" id="driver-blocked-text" style="color: #b71c1c;">Sua conta está aguardando liberação ou foi suspensa pelo administrador. Entre em contato para liberar seu acesso.</div>
     </div>
 
     <div class="bottom-card" id="driver-requests-container" style="display: none; max-height: 280px; overflow-y: auto;">
-      <strong style="font-size: 16px; color: #333; margin-bottom: 8px; display: block;">🚘 Corridas Pendentes Disponíveis:</strong>
+      <strong style="font-size: 16px; color: #333; margin-bottom: 8px; display: block;">🚗 Corridas Pendentes Disponíveis:</strong>
       <div id="driver-requests-list"></div>
     </div>
 
@@ -385,7 +385,6 @@
     let TAXA_MINIMA = 6.68;
     let PRECO_POR_KM = 2.50;
 
-    // BANCO SEPARADO COM NÓ uber32_configuracoes
     db.ref('uber32_configuracoes').on('value', (snapshot) => {
       const cfg = snapshot.val();
       if (cfg) {
@@ -442,15 +441,15 @@
     const redIcon = L.icon({ iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-red.png', iconSize: [25, 41], iconAnchor: [12, 41] });
 
     const iconesVeiculos = {
-      taxi: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="%23ffc107" stroke="%23000000" stroke-width="3"/><path d="M18 36 L22 24 L42 24 L46 36 Z" fill="%23222222"/><rect x="16" y="34" width="32" height="10" rx="3" fill="%23222222"/><circle cx="22" cy="44" r="6" fill="%23111"/><circle cx="42" cy="44" r="6" fill="%23111"/><path d="M24 24 L28 18 L36 18 L40 24 Z" fill="%23444"/></svg>`,
       sedan: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="%232196f3" stroke="%23ffffff" stroke-width="3"/><path d="M16 38 L20 25 L44 25 L48 38 Z" fill="%23ffffff"/><rect x="14" y="36" width="36" height="10" rx="3" fill="%23ffffff"/><circle cx="21" cy="46" r="5" fill="%23111"/><circle cx="43" cy="46" r="5" fill="%23111"/></svg>`,
+      taxi: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="%23ffc107" stroke="%23000000" stroke-width="3"/><path d="M18 36 L22 24 L42 24 L46 36 Z" fill="%23222222"/><rect x="16" y="34" width="32" height="10" rx="3" fill="%23222222"/><circle cx="22" cy="44" r="6" fill="%23111"/><circle cx="42" cy="44" r="6" fill="%23111"/><path d="M24 24 L28 18 L36 18 L40 24 Z" fill="%23444"/></svg>`,
       suv: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="%234caf50" stroke="%23ffffff" stroke-width="3"/><rect x="16" y="22" width="32" height="22" rx="4" fill="%23ffffff"/><circle cx="21" cy="46" r="6" fill="%23111"/><circle cx="43" cy="46" r="6" fill="%23111"/></svg>`,
       moto: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="%23ff9800" stroke="%23ffffff" stroke-width="3"/><path d="M20 38 L30 26 L44 32" stroke="%23ffffff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="44" r="6" fill="%23111"/><circle cx="44" cy="44" r="6" fill="%23111"/><path d="M30 26 L36 20 L42 26" stroke="%23ffffff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
       pin: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 64 64"><path d="M32 2 C18 2 8 12 8 26 C8 42 32 62 32 62 C32 62 56 42 56 26 C56 12 46 2 32 2 Z" fill="%23e91e63" stroke="%23fff" stroke-width="3"/><circle cx="32" cy="24" r="8" fill="%23fff"/></svg>`
     };
 
     function getDriverIcon(escolha) {
-      const urlIcon = iconesVeiculos[escolha] || iconesVeiculos['taxi'];
+      const urlIcon = iconesVeiculos[escolha] || iconesVeiculos['sedan'];
       return L.icon({
         iconUrl: urlIcon,
         iconSize: [36, 36],
@@ -635,6 +634,21 @@
       document.getElementById('google-btn-container').style.display = newRole === 'admin' ? 'none' : 'block';
     }
 
+    // BLOQUEIO AUTOMÁTICO PARA NOVOS MOTORISTAS NO PRIMEIRO CADASTRO
+    async function garantirRegistroInicialBloqueado(nome, placa) {
+      const plateKey = placa.replace(/\s+/g, '_');
+      const driverRef = db.ref('uber32_motoristas/' + plateKey);
+      const snap = await driverRef.once('value');
+      if (!snap.exists()) {
+        await driverRef.set({
+          nome: nome,
+          placa: placa,
+          saldoDevedor: 0,
+          bloqueado: true
+        });
+      }
+    }
+
     auth.onAuthStateChanged(async (user) => {
       if (user) {
         const savedRole = localStorage.getItem('uber32_role') || currentRole || 'passageiro';
@@ -643,7 +657,7 @@
         let savedName = localStorage.getItem('uber32_name') || user.displayName || 'Usuário';
         let savedPhone = localStorage.getItem('uber32_phone') || user.phoneNumber || user.email || 'Google User';
         let savedPlate = localStorage.getItem('uber32_plate') || '';
-        let savedIconStyle = localStorage.getItem('uber32_icon_style') || 'taxi';
+        let savedIconStyle = localStorage.getItem('uber32_icon_style') || 'sedan';
 
         if (savedRole === 'motorista' && user.uid) {
           try {
@@ -669,6 +683,10 @@
           return;
         }
 
+        if (currentRole === 'motorista') {
+          await garantirRegistroInicialBloqueado(savedName, savedPlate);
+        }
+
         entrarNoAppComDados(savedName, savedPhone, savedPlate, savedIconStyle);
       }
     });
@@ -691,15 +709,18 @@
 
           if (userData && userData.placa) {
             plateInput = userData.placa;
-            iconInput = userData.iconeVeiculo || 'taxi';
+            iconInput = userData.iconeVeiculo || 'sedan';
           } else if (plateInput) {
+            const nomeFinal = user.displayName || nameInput || 'Motorista';
             await userRef.set({
-              nome: user.displayName || nameInput,
+              nome: nomeFinal,
               email: user.email,
               placa: plateInput,
               iconeVeiculo: iconInput,
-              role: 'motorista'
+              role: 'motorista',
+              bloqueado: true
             });
+            await garantirRegistroInicialBloqueado(nomeFinal, plateInput);
           } else {
             alert('Motorista: Por favor, digite a Placa do seu veículo para concluir o cadastro.');
             return;
@@ -756,12 +777,14 @@
       try {
         const cred = await auth.signInAnonymously();
         if (currentRole === 'motorista' && cred.user) {
-          db.ref('uber32_usuarios/' + cred.user.uid).set({
+          await db.ref('uber32_usuarios/' + cred.user.uid).set({
             nome: name,
             placa: plate,
             iconeVeiculo: iconStyle,
-            role: 'motorista'
+            role: 'motorista',
+            bloqueado: true
           });
+          await garantirRegistroInicialBloqueado(name, plate);
         }
         entrarNoAppComDados(name, phone, plate, iconStyle);
       } catch (error) {
@@ -858,7 +881,7 @@
     }
 
     function entrarNoAppComDados(name, phone, plate, iconStyle) {
-      currentUser = { name, phone, plate, iconStyle: iconStyle || 'taxi', role: currentRole };
+      currentUser = { name, phone, plate, iconStyle: iconStyle || 'sedan', role: currentRole };
 
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
 
@@ -999,7 +1022,7 @@
         Object.keys(drivers).forEach(key => {
           const d = drivers[key];
           if (now - (d.timestamp || 0) < 180000) {
-            const iconeEscolhido = d.iconeVeiculo || 'taxi';
+            const iconeEscolhido = d.iconeVeiculo || 'sedan';
             const iconeDinamico = getDriverIcon(iconeEscolhido);
             const nomeMotorista = d.nome || 'Motorista';
             const placaVeiculo = d.placa || key.replace(/_/g, ' ');
@@ -1107,6 +1130,11 @@
         return;
       }
 
+      const btnRequest = document.getElementById('btn-request');
+      if (btnRequest.disabled) return;
+      btnRequest.disabled = true;
+      btnRequest.innerText = "Enviando...";
+
       const rideData = {
         passageiroNome: currentUser ? currentUser.name : 'Passageiro',
         passageiroTel: currentUser ? currentUser.phone : '',
@@ -1127,6 +1155,7 @@
         document.getElementById('cancel-dest-container').style.display = 'none';
         document.getElementById('instruction-text').style.display = 'none';
         document.getElementById('ride-details').style.display = 'none';
+        btnRequest.innerText = "Chamar Veículo";
         
         const statusBox = document.getElementById('status-box');
         statusBox.style.display = 'block';
@@ -1135,6 +1164,8 @@
         escutarStatusCorridaPassageiro(activeRideId);
       }).catch((error) => {
         console.error("Erro ao solicitar corrida:", error);
+        btnRequest.disabled = false;
+        btnRequest.innerText = "Chamar Veículo";
         alert("Erro ao enviar a solicitação. Tente novamente.");
       });
     }
@@ -1461,7 +1492,7 @@
           pickupCard.style.display = 'none';
           activeCard.style.display = 'none';
           blockedCard.style.display = 'block';
-          document.getElementById('driver-blocked-text').innerText = `Sua conta foi suspensa pelo administrador. Entre em contato para regularizar seu acesso.`;
+          document.getElementById('driver-blocked-text').innerText = `Sua conta está aguardando liberação ou foi suspensa pelo administrador. Entre em contato para liberar seu acesso.`;
           limparRotaMotorista();
         } else {
           blockedCard.style.display = 'none';
@@ -1648,7 +1679,7 @@
 
     function confirmarAceiteCorridaEspecifica(rideId) {
       if (isDriverBlocked) {
-        alert("Sua conta está suspensa pelo administrador.");
+        alert("Sua conta está suspensa ou aguardando liberação pelo administrador.");
         return;
       }
 
