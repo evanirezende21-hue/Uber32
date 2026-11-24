@@ -107,6 +107,32 @@
     .btn-search { background: #ffc107; color: black; border: none; padding: 0 14px; border-radius: 10px; font-weight: bold; cursor: pointer; }
     @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
 
+    .driver-select-box {
+      margin-bottom: 10px;
+      background: #f8f9fa;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #e0e0e0;
+    }
+    .driver-select-box label {
+      display: block;
+      font-size: 12px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 4px;
+    }
+    .driver-select-box select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      background: #fff;
+      color: #111;
+      font-size: 13px;
+      font-weight: 500;
+      outline: none;
+    }
+
     .btn-cancel-dest {
       background: #f5f5f5;
       color: #c62828;
@@ -166,6 +192,10 @@
       margin-bottom: 10px;
       box-shadow: 0 2px 4px rgba(0,0,0,0.05);
     }
+    .ride-item-card.exclusive-target {
+      background: #fff8e1;
+      border: 2px solid #ffc107;
+    }
   </style>
 </head>
 <body>
@@ -210,8 +240,8 @@
           <label>Escolher Ícone no Mapa</label>
           <select id="user-icon-choice">
             <option value="sedan" selected>🚗 Carro Sedan Moderno</option>
-            <option value="taxi">🟡 Táxi Amarelo Clássico</option>
             <option value="suv">🚙 SUV / Carrão</option>
+            <option value="taxi">🟡 Táxi Amarelo Clássico</option>
             <option value="moto">🏍️ Moto / Mototáxi</option>
             <option value="pin">📍 Marcador Clássico</option>
           </select>
@@ -251,16 +281,23 @@
         <button class="btn-cancel-dest" onclick="cancelarDestino()">❌ Limpar / Refazer Destino</button>
       </div>
 
-      <div class="info-text" id="instruction-text">👉 Ou toque no mapa para marcar o destino.</div>
+      <div class="info-text" id="instruction-text">👉 Ou toque no mapa para marcar o destino (toque num motorista para escolher).</div>
       <div id="status-box" style="display: none; font-size: 15px; font-weight: bold; color: #d35400; margin-bottom: 10px;"></div>
       
       <div id="ride-details" style="display: none;">
+        <div class="driver-select-box">
+          <label for="preferred-driver-select">🚗 Motorista (toque no mapa ou escolha abaixo):</label>
+          <select id="preferred-driver-select" onchange="onSelectPreferredDriver(this.value)">
+            <option value="">Qualquer motorista disponível</option>
+          </select>
+        </div>
+
         <div style="display: flex; justify-content: space-between; align-items: center;">
           <div>
             <div class="info-text" id="distance-text">Distância: 0.0 km</div>
             <div class="price-tag" id="price-text">R$ 0,00</div>
           </div>
-          <button class="btn-primary" id="btn-request" onclick="solicitarCorrida()" style="width: auto; padding: 12px 20px;">Chamar Veículo</button>
+          <button class="btn-primary" id="btn-request" onclick="solicitarCorrida()" style="width: auto; padding: 12px 20px;">Chamar Carro</button>
         </div>
       </div>
     </div>
@@ -431,6 +468,11 @@
     let passengerMarkersOnDriverMap = {};
     let pendingRideRoutesGroup = null;
 
+    // Controle de bloqueios e seleção de motorista online pelo passageiro
+    let driversRegistryCache = {};
+    let latestDriversLocCache = {};
+    let selectedDriverPlate = "";
+
     let origem = [-21.5431, -43.0108]; 
     let driverPos = [-21.5431, -43.0108]; 
     let destino = null;
@@ -441,8 +483,8 @@
     const redIcon = L.icon({ iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-red.png', iconSize: [25, 41], iconAnchor: [12, 41] });
 
     const iconesVeiculos = {
-      sedan: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="%232196f3" stroke="%23ffffff" stroke-width="3"/><path d="M16 38 L20 25 L44 25 L48 38 Z" fill="%23ffffff"/><rect x="14" y="36" width="36" height="10" rx="3" fill="%23ffffff"/><circle cx="21" cy="46" r="5" fill="%23111"/><circle cx="43" cy="46" r="5" fill="%23111"/></svg>`,
       taxi: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="%23ffc107" stroke="%23000000" stroke-width="3"/><path d="M18 36 L22 24 L42 24 L46 36 Z" fill="%23222222"/><rect x="16" y="34" width="32" height="10" rx="3" fill="%23222222"/><circle cx="22" cy="44" r="6" fill="%23111"/><circle cx="42" cy="44" r="6" fill="%23111"/><path d="M24 24 L28 18 L36 18 L40 24 Z" fill="%23444"/></svg>`,
+      sedan: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="%232196f3" stroke="%23ffffff" stroke-width="3"/><path d="M16 38 L20 25 L44 25 L48 38 Z" fill="%23ffffff"/><rect x="14" y="36" width="36" height="10" rx="3" fill="%23ffffff"/><circle cx="21" cy="46" r="5" fill="%23111"/><circle cx="43" cy="46" r="5" fill="%23111"/></svg>`,
       suv: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="%234caf50" stroke="%23ffffff" stroke-width="3"/><rect x="16" y="22" width="32" height="22" rx="4" fill="%23ffffff"/><circle cx="21" cy="46" r="6" fill="%23111"/><circle cx="43" cy="46" r="6" fill="%23111"/></svg>`,
       moto: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="%23ff9800" stroke="%23ffffff" stroke-width="3"/><path d="M20 38 L30 26 L44 32" stroke="%23ffffff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="44" r="6" fill="%23111"/><circle cx="44" cy="44" r="6" fill="%23111"/><path d="M30 26 L36 20 L42 26" stroke="%23ffffff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
       pin: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 64 64"><path d="M32 2 C18 2 8 12 8 26 C8 42 32 62 32 62 C32 62 56 42 56 26 C56 12 46 2 32 2 Z" fill="%23e91e63" stroke="%23fff" stroke-width="3"/><circle cx="32" cy="24" r="8" fill="%23fff"/></svg>`
@@ -469,6 +511,17 @@
       const brng = Math.atan2(y, x) * 180 / Math.PI;
 
       return (brng + 360) % 360;
+    }
+
+    function calcularDistanciaKmSimples(p1, p2) {
+      const R = 6371;
+      const dLat = (p2[0] - p1[0]) * Math.PI / 180;
+      const dLon = (p2[1] - p1[1]) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(p1[0] * Math.PI / 180) * Math.cos(p2[0] * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
     }
 
     async function sairDaConta() {
@@ -877,6 +930,9 @@
       const acao = bloquear ? 'bloquear/suspender' : 'liberar';
       if (confirm(`Tem certeza que deseja ${acao} este motorista?`)) {
         db.ref('uber32_motoristas/' + keyPlate).update({ bloqueado: bloquear });
+        if (bloquear) {
+          db.ref('uber32_motoristas_loc/' + keyPlate).remove();
+        }
       }
     }
 
@@ -1007,44 +1063,126 @@
       escutarMotoristasNoMapaPassageiro();
     }
 
-    function escutarMotoristasNoMapaPassageiro() {
-      db.ref('uber32_motoristas_loc').on('value', (snapshot) => {
-        const drivers = snapshot.val() || {};
-        const now = Date.now();
+    function onSelectPreferredDriver(placa) {
+      selectedDriverPlate = placa || "";
+      renderizarMotoristasOnlinePassageiro();
+      atualizarTextoBotaoChamar();
+    }
 
-        Object.keys(driverMarkersOnPassengerMap).forEach(key => {
-          if (!drivers[key]) {
+    function atualizarTextoBotaoChamar() {
+      const btnRequest = document.getElementById('btn-request');
+      if (!btnRequest || btnRequest.disabled) return;
+      if (selectedDriverPlate) {
+        btnRequest.innerText = `Chamar (${selectedDriverPlate})`;
+      } else {
+        btnRequest.innerText = "Chamar Carro";
+      }
+    }
+
+    function escutarMotoristasNoMapaPassageiro() {
+      db.ref('uber32_motoristas').on('value', (snap) => {
+        driversRegistryCache = snap.val() || {};
+        renderizarMotoristasOnlinePassageiro();
+      });
+
+      db.ref('uber32_motoristas_loc').on('value', (snapshot) => {
+        latestDriversLocCache = snapshot.val() || {};
+        renderizarMotoristasOnlinePassageiro();
+      });
+    }
+
+    function renderizarMotoristasOnlinePassageiro() {
+      if (!passengerMap) return;
+      const drivers = latestDriversLocCache || {};
+      const now = Date.now();
+      const selectEl = document.getElementById('preferred-driver-select');
+      const activePlatesMap = {};
+
+      Object.keys(drivers).forEach(key => {
+        const d = drivers[key];
+        const reg = driversRegistryCache[key];
+
+        const estaBloqueado = (reg && reg.bloqueado === true) || d.bloqueado === true;
+        const estaOnline = (now - (d.timestamp || 0)) < 180000;
+
+        if (!estaBloqueado && estaOnline && d.lat && d.lng) {
+          const iconeEscolhido = d.iconeVeiculo || 'sedan';
+          const iconeDinamico = getDriverIcon(iconeEscolhido);
+          const nomeMotorista = d.nome || 'Motorista';
+          const placaVeiculo = d.placa || key.replace(/_/g, ' ');
+          const isSelected = selectedDriverPlate === placaVeiculo;
+          const labelTooltip = isSelected
+            ? `⭐ ${nomeMotorista} (${placaVeiculo}) [SELECIONADO]`
+            : `${nomeMotorista} (${placaVeiculo})`;
+
+          activePlatesMap[placaVeiculo] = {
+            nome: nomeMotorista,
+            placa: placaVeiculo,
+            distKm: calcularDistanciaKmSimples(origem, [d.lat, d.lng])
+          };
+
+          if (driverMarkersOnPassengerMap[key]) {
+            driverMarkersOnPassengerMap[key].setLatLng([d.lat, d.lng]);
+            driverMarkersOnPassengerMap[key].setIcon(iconeDinamico);
+            driverMarkersOnPassengerMap[key].setTooltipContent(labelTooltip);
+          } else {
+            const marker = L.marker([d.lat, d.lng], { icon: iconeDinamico }).addTo(passengerMap);
+            marker.bindTooltip(labelTooltip, { permanent: true, direction: 'top', className: 'map-name-tooltip', offset: [0, -15] }).openTooltip();
+            
+            marker.on('click', (ev) => {
+              L.DomEvent.stopPropagation(ev);
+              if (selectedDriverPlate === placaVeiculo) {
+                selectedDriverPlate = "";
+              } else {
+                selectedDriverPlate = placaVeiculo;
+              }
+              if (selectEl) selectEl.value = selectedDriverPlate;
+              atualizarTextoBotaoChamar();
+              renderizarMotoristasOnlinePassageiro();
+              const infoEl = document.getElementById('instruction-text');
+              if (infoEl && !destino) {
+                infoEl.innerText = selectedDriverPlate
+                  ? `⭐ Motorista ${nomeMotorista} (${placaVeiculo}) selecionado! Agora marque o destino.`
+                  : `👉 Ou toque no mapa para marcar o destino (toque num motorista para escolher).`;
+              }
+            });
+
+            driverMarkersOnPassengerMap[key] = marker;
+          }
+        } else {
+          if (driverMarkersOnPassengerMap[key]) {
             passengerMap.removeLayer(driverMarkersOnPassengerMap[key]);
             delete driverMarkersOnPassengerMap[key];
           }
-        });
-
-        Object.keys(drivers).forEach(key => {
-          const d = drivers[key];
-          if (now - (d.timestamp || 0) < 180000) {
-            const iconeEscolhido = d.iconeVeiculo || 'sedan';
-            const iconeDinamico = getDriverIcon(iconeEscolhido);
-            const nomeMotorista = d.nome || 'Motorista';
-            const placaVeiculo = d.placa || key.replace(/_/g, ' ');
-            const labelTooltip = `${nomeMotorista} (${placaVeiculo})`;
-
-            if (driverMarkersOnPassengerMap[key]) {
-              driverMarkersOnPassengerMap[key].setLatLng([d.lat, d.lng]);
-              driverMarkersOnPassengerMap[key].setIcon(iconeDinamico);
-              driverMarkersOnPassengerMap[key].setTooltipContent(labelTooltip);
-            } else {
-              const marker = L.marker([d.lat, d.lng], { icon: iconeDinamico }).addTo(passengerMap);
-              marker.bindTooltip(labelTooltip, { permanent: true, direction: 'top', className: 'map-name-tooltip', offset: [0, -15] }).openTooltip();
-              driverMarkersOnPassengerMap[key] = marker;
-            }
-          } else {
-            if (driverMarkersOnPassengerMap[key]) {
-              passengerMap.removeLayer(driverMarkersOnPassengerMap[key]);
-              delete driverMarkersOnPassengerMap[key];
-            }
-          }
-        });
+        }
       });
+
+      Object.keys(driverMarkersOnPassengerMap).forEach(key => {
+        const d = drivers[key];
+        const reg = driversRegistryCache[key];
+        const estaBloqueado = (reg && reg.bloqueado === true) || (d && d.bloqueado === true);
+        if (!d || estaBloqueado) {
+          passengerMap.removeLayer(driverMarkersOnPassengerMap[key]);
+          delete driverMarkersOnPassengerMap[key];
+        }
+      });
+
+      if (selectEl) {
+        if (selectedDriverPlate && !activePlatesMap[selectedDriverPlate]) {
+          selectedDriverPlate = "";
+          atualizarTextoBotaoChamar();
+        }
+
+        const listaOrdenada = Object.values(activePlatesMap).sort((a, b) => a.distKm - b.distKm);
+        selectEl.innerHTML = `<option value="">Qualquer motorista disponível (${listaOrdenada.length} online)</option>`;
+        listaOrdenada.forEach(item => {
+          const opt = document.createElement('option');
+          opt.value = item.placa;
+          opt.textContent = `${item.nome} (${item.placa}) • ~${item.distKm.toFixed(1)} km`;
+          if (item.placa === selectedDriverPlate) opt.selected = true;
+          selectEl.appendChild(opt);
+        });
+      }
     }
 
     function onPassengerMapClick(e) {
@@ -1085,6 +1223,7 @@
           document.getElementById('distance-text').innerText = `Distância: ${distanciaKm.toFixed(1)} km`;
           document.getElementById('price-text').innerText = `R$ ${valorEstimado},00`;
           document.getElementById('ride-details').style.display = 'block';
+          atualizarTextoBotaoChamar();
 
           if (pRouteLine) {
             passengerMap.removeLayer(pRouteLine);
@@ -1116,6 +1255,7 @@
       document.getElementById('distance-text').innerText = `Distância: ${distanciaKm.toFixed(1)} km`;
       document.getElementById('price-text').innerText = `R$ ${valorEstimado},00`;
       document.getElementById('ride-details').style.display = 'block';
+      atualizarTextoBotaoChamar();
 
       if (pRouteLine) {
         passengerMap.removeLayer(pRouteLine);
@@ -1135,6 +1275,8 @@
       btnRequest.disabled = true;
       btnRequest.innerText = "Enviando...";
 
+      const placaEscolhida = selectedDriverPlate || document.getElementById('preferred-driver-select').value || null;
+
       const rideData = {
         passageiroNome: currentUser ? currentUser.name : 'Passageiro',
         passageiroTel: currentUser ? currentUser.phone : '',
@@ -1144,6 +1286,7 @@
         destinoLng: destino[1],
         valor: valorEstimado,
         distancia: distanciaKm,
+        motoristaAlvoPlaca: placaEscolhida,
         status: 'pendente',
         timestamp: Date.now()
       };
@@ -1155,17 +1298,18 @@
         document.getElementById('cancel-dest-container').style.display = 'none';
         document.getElementById('instruction-text').style.display = 'none';
         document.getElementById('ride-details').style.display = 'none';
-        btnRequest.innerText = "Chamar Veículo";
         
         const statusBox = document.getElementById('status-box');
         statusBox.style.display = 'block';
-        statusBox.innerText = "⏳ Procurando motorista próximo...";
+        statusBox.innerText = placaEscolhida
+          ? `⏳ Chamando motorista (${placaEscolhida})...`
+          : "⏳ Procurando motorista próximo...";
 
         escutarStatusCorridaPassageiro(activeRideId);
       }).catch((error) => {
         console.error("Erro ao solicitar corrida:", error);
         btnRequest.disabled = false;
-        btnRequest.innerText = "Chamar Veículo";
+        atualizarTextoBotaoChamar();
         alert("Erro ao enviar a solicitação. Tente novamente.");
       });
     }
@@ -1259,19 +1403,23 @@
           statusBox.innerHTML = `
             🎉 <b style="color: #27ae60;">Corrida Concluída!</b><br>
             <b>Valor Pago: R$ ${valorFormatado},00</b><br>
-            Obrigado por viajar com a Uber32.
+            Obrigado por viajar com o Uber32.
           `;
           
           setTimeout(() => {
             if (pDestMarker) { passengerMap.removeLayer(pDestMarker); pDestMarker = null; }
             destino = null;
+            selectedDriverPlate = "";
 
             document.getElementById('status-box').style.display = 'none';
             document.getElementById('passenger-search-box').style.display = 'flex';
             document.getElementById('cancel-dest-container').style.display = 'none';
             document.getElementById('instruction-text').style.display = 'block';
+            document.getElementById('instruction-text').innerText = '👉 Ou toque no mapa para marcar o destino (toque num motorista para escolher).';
             document.getElementById('destination-input').value = '';
             document.getElementById('btn-request').disabled = false;
+            atualizarTextoBotaoChamar();
+            renderizarMotoristasOnlinePassageiro();
           }, 4000);
         }
       });
@@ -1401,17 +1549,20 @@
             const plateKey = currentUser.plate.replace(/\s+/g, '_');
             const locRef = db.ref('uber32_motoristas_loc/' + plateKey);
 
-            locRef.onDisconnect().remove();
-
-            locRef.set({
-              lat: lat,
-              lng: lng,
-              nome: currentUser.name,
-              placa: currentUser.plate,
-              iconeVeiculo: currentUser.iconStyle,
-              heading: bearingCalculado,
-              timestamp: Date.now()
-            });
+            if (isDriverBlocked) {
+              locRef.remove();
+            } else {
+              locRef.onDisconnect().remove();
+              locRef.set({
+                lat: lat,
+                lng: lng,
+                nome: currentUser.name,
+                placa: currentUser.plate,
+                iconeVeiculo: currentUser.iconStyle,
+                heading: bearingCalculado,
+                timestamp: Date.now()
+              });
+            }
           }
 
           if (pendingRide) {
@@ -1487,6 +1638,8 @@
         const blockedCard = document.getElementById('driver-blocked-card');
 
         if (isDriverBlocked) {
+          db.ref('uber32_motoristas_loc/' + plateKey).remove();
+
           emptyBox.style.display = 'none';
           reqContainer.style.display = 'none';
           pickupCard.style.display = 'none';
@@ -1532,7 +1685,9 @@
       Object.keys(rides).forEach(id => {
         const r = rides[id];
         if (r.status === 'pendente') {
-          pendingRidesList.push({ id, ...r });
+          if (!r.motoristaAlvoPlaca || r.motoristaAlvoPlaca === currentUser.plate) {
+            pendingRidesList.push({ id, ...r });
+          }
         }
         if ((r.status === 'aceita' || r.status === 'em_andamento') && r.motoristaPlaca === currentUser.plate) {
           activeForMe = { id, ...r };
@@ -1588,6 +1743,7 @@
           for (const ride of pendingRidesList) {
             const valFormatado = Math.round(ride.valor || 0);
             const distStr = ride.distancia ? `${ride.distancia.toFixed(1)} km` : '';
+            const isDirecionada = ride.motoristaAlvoPlaca === currentUser.plate;
 
             L.marker([ride.origemLat, ride.origemLng], { icon: greenIcon }).addTo(pendingRideRoutesGroup)
               .bindTooltip(`Origem: ${ride.passageiroNome}`, { direction: 'top', className: 'map-name-tooltip' });
@@ -1608,8 +1764,9 @@
             }
 
             const item = document.createElement('div');
-            item.className = 'ride-item-card';
+            item.className = isDirecionada ? 'ride-item-card exclusive-target' : 'ride-item-card';
             item.innerHTML = `
+              ${isDirecionada ? '<div style="font-size: 11px; font-weight: bold; color: #e65100; margin-bottom: 4px;">⭐ CHAMADA DIRETA PARA VOCÊ</div>' : ''}
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                 <strong>${ride.passageiroNome}</strong>
                 <span class="price-tag" style="font-size: 20px;">R$ ${valFormatado},00</span>
@@ -1687,6 +1844,10 @@
         const ride = snap.val();
         if (!ride || ride.status !== 'pendente') {
           alert("Esta corrida já foi aceita por outro motorista.");
+          return;
+        }
+        if (ride.motoristaAlvoPlaca && ride.motoristaAlvoPlaca !== currentUser.plate) {
+          alert("Esta corrida foi solicitada diretamente para outro motorista.");
           return;
         }
 
