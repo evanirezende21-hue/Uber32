@@ -217,7 +217,7 @@
           ENTRAR COM O GOOGLE
         </button>
 
-        <div style="color: #666; font-size: 12px; margin-bottom: 16px;">— OU USE O CADASTRO MANUAL —</div>
+        <div id="manual-divider" style="color: #666; font-size: 12px; margin-bottom: 16px;">— OU USE O CADASTRO MANUAL —</div>
       </div>
 
       <div id="form-container">
@@ -247,9 +247,8 @@
           </select>
         </div>
 
-        <div class="form-group" id="group-admin-pass" style="display: none;">
-          <label>Senha de Administrador</label>
-          <input type="password" id="admin-password" placeholder="Digite a senha admin" />
+        <div class="form-group" id="group-admin-pass" style="display: none; text-align: center; color: #ffc107; font-size: 13px;">
+          Clique em <b>ENTRAR COM O GOOGLE</b> acima com a conta autorizada de administrador.
         </div>
 
         <button class="btn-primary" id="btn-login" onclick="entrarNoAppManual()">ENTRAR NO APP</button>
@@ -297,7 +296,7 @@
             <div class="info-text" id="distance-text">Distância: 0.0 km</div>
             <div class="price-tag" id="price-text">R$ 0,00</div>
           </div>
-          <button class="btn-primary" id="btn-request" onclick="solicitarCorrida()" style="width: auto; padding: 12px 20px;">Chamar Carro</button>
+          <button class="btn-primary" id="btn-request" onclick="solicitarCorrida()" style="width: auto; padding: 12px 20px;">Chamar Uber32</button>
         </div>
       </div>
     </div>
@@ -355,13 +354,13 @@
     <header style="background: #111; color: #ffc107;">
       <div>
         <span>Uber32 Administrador</span>
-        <div class="user-badge" style="color: #aaa;">Gestão de Tarifas, Senha e Bloqueios</div>
+        <div class="user-badge" style="color: #aaa;">Gestão de Tarifas e Bloqueios</div>
       </div>
       <button onclick="sairDaConta()">Sair</button>
     </header>
 
     <div class="admin-card" style="margin-bottom: 20px; background: #222; border: 1px solid #ffc107;">
-      <h3 style="color: #ffc107; font-size: 16px; margin-bottom: 12px;">⚙️ Configurações de Tarifas e Segurança</h3>
+      <h3 style="color: #ffc107; font-size: 16px; margin-bottom: 12px;">⚙️ Configurações de Tarifas</h3>
       
       <div style="display: flex; gap: 10px; flex-wrap: wrap;">
         <div class="form-group" style="flex: 1; min-width: 130px; margin-bottom: 8px;">
@@ -373,11 +372,6 @@
           <label>Preço por KM (R$)</label>
           <input type="number" step="0.01" id="cfg-km-price" placeholder="Ex: 2.50" />
         </div>
-      </div>
-
-      <div class="form-group" style="margin-bottom: 12px;">
-        <label>Nova Senha de Administrador</label>
-        <input type="text" id="cfg-admin-pass" placeholder="Digite apenas se quiser alterar a senha" />
       </div>
 
       <button class="btn-primary" onclick="salvarConfiguracoesAdmin()" style="margin-top: 0; padding: 10px;">💾 SALVAR CONFIGURAÇÕES</button>
@@ -418,7 +412,9 @@
 
     auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
 
-    let ADMIN_PASSWORD_CORRETA = "Rinaverinave32@";
+    // SUBSTITUA PELO SEU USER UID DO FIREBASE AUTHENTICATION
+    const ADMIN_UID = "miUwxvFlFIOSgocw1cqTi0eD2B73";
+
     let TAXA_MINIMA = 6.68;
     let PRECO_POR_KM = 2.50;
 
@@ -432,9 +428,6 @@
         if (cfg.precoPorKm !== undefined) {
           PRECO_POR_KM = parseFloat(cfg.precoPorKm);
           document.getElementById('cfg-km-price').value = PRECO_POR_KM;
-        }
-        if (cfg.senhaAdmin !== undefined && cfg.senhaAdmin !== "") {
-          ADMIN_PASSWORD_CORRETA = cfg.senhaAdmin;
         }
       }
     });
@@ -684,7 +677,9 @@
       document.getElementById('group-plate').style.display = newRole === 'motorista' ? 'block' : 'none';
       document.getElementById('group-icon-style').style.display = newRole === 'motorista' ? 'block' : 'none';
       document.getElementById('group-admin-pass').style.display = newRole === 'admin' ? 'block' : 'none';
-      document.getElementById('google-btn-container').style.display = newRole === 'admin' ? 'none' : 'block';
+      document.getElementById('google-btn-container').style.display = 'block';
+      document.getElementById('manual-divider').style.display = newRole === 'admin' ? 'none' : 'block';
+      document.getElementById('btn-login').style.display = newRole === 'admin' ? 'none' : 'flex';
     }
 
     // BLOQUEIO AUTOMÁTICO PARA NOVOS MOTORISTAS NO PRIMEIRO CADASTRO
@@ -705,7 +700,15 @@
     auth.onAuthStateChanged(async (user) => {
       if (user) {
         const savedRole = localStorage.getItem('uber32_role') || currentRole || 'passageiro';
-        if (savedRole === 'admin') return;
+        if (savedRole === 'admin') {
+          if (user.uid === ADMIN_UID) {
+            entrarPainelAdmin();
+          } else {
+            alert('Esta conta Google não tem permissão de Administrador.');
+            await auth.signOut();
+          }
+          return;
+        }
 
         let savedName = localStorage.getItem('uber32_name') || user.displayName || 'Usuário';
         let savedPhone = localStorage.getItem('uber32_phone') || user.phoneNumber || user.email || 'Google User';
@@ -755,6 +758,16 @@
         const result = await auth.signInWithPopup(provider);
         const user = result.user;
 
+        if (currentRole === 'admin') {
+          if (user.uid === ADMIN_UID) {
+            entrarPainelAdmin();
+          } else {
+            alert('Esta conta Google não tem permissão de Administrador.');
+            await auth.signOut();
+          }
+          return;
+        }
+
         if (currentRole === 'motorista') {
           const userRef = db.ref('uber32_usuarios/' + user.uid);
           const snap = await userRef.once('value');
@@ -797,17 +810,7 @@
 
     async function entrarNoAppManual() {
       if (currentRole === 'admin') {
-        const pass = document.getElementById('admin-password').value.trim();
-        if (pass === ADMIN_PASSWORD_CORRETA) {
-          try {
-            await auth.signInAnonymously();
-            entrarPainelAdmin();
-          } catch (e) {
-            entrarPainelAdmin();
-          }
-        } else {
-          alert('Senha de Administrador incorreta!');
-        }
+        alert('Use o botão ENTRAR COM O GOOGLE acima para acessar o painel administrativo.');
         return;
       }
 
@@ -855,25 +858,20 @@
     function salvarConfiguracoesAdmin() {
       const minInput = document.getElementById('cfg-min-price').value.trim();
       const kmInput = document.getElementById('cfg-km-price').value.trim();
-      const passInput = document.getElementById('cfg-admin-pass').value.trim();
 
       db.ref('uber32_configuracoes').once('value').then(snapshot => {
-        const atual = snapshot.val() || { senhaAdmin: ADMIN_PASSWORD_CORRETA };
+        const atual = snapshot.val() || {};
         
         const updates = {
           taxaMinima: minInput !== "" ? parseFloat(minInput) : (atual.taxaMinima || 6.68),
-          precoPorKm: kmInput !== "" ? parseFloat(kmInput) : (atual.precoPorKm || 2.50),
-          senhaAdmin: passInput !== "" ? passInput : atual.senhaAdmin
+          precoPorKm: kmInput !== "" ? parseFloat(kmInput) : (atual.precoPorKm || 2.50)
         };
 
         db.ref('uber32_configuracoes').set(updates).then(() => {
           alert("Configurações atualizadas com sucesso!");
-          if (passInput !== "") {
-            document.getElementById('cfg-admin-pass').value = '';
-          }
         }).catch(err => {
           console.error("Erro de permissão:", err);
-          alert("Erro: Permissão negada pelo banco de dados. Verifique a senha ou as regras do Firebase.");
+          alert("Erro: Permissão negada pelo banco de dados. Verifique se você entrou com a conta Google autorizada.");
         });
       });
     }
@@ -1075,7 +1073,7 @@
       if (selectedDriverPlate) {
         btnRequest.innerText = `Chamar (${selectedDriverPlate})`;
       } else {
-        btnRequest.innerText = "Chamar Carro";
+        btnRequest.innerText = "Chamar Uber32";
       }
     }
 
@@ -1403,7 +1401,7 @@
           statusBox.innerHTML = `
             🎉 <b style="color: #27ae60;">Corrida Concluída!</b><br>
             <b>Valor Pago: R$ ${valorFormatado},00</b><br>
-            Obrigado por viajar com o Uber32.
+            Obrigado por viajar com a Uber32.
           `;
           
           setTimeout(() => {
