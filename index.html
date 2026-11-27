@@ -10,9 +10,9 @@
   <meta name="theme-color" content="#212121">
 
   <!-- Leaflet CSS -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="[https://unpkg.com/leaflet@1.9.4/dist/leaflet.css](https://unpkg.com/leaflet@1.9.4/dist/leaflet.css)" />
   <!-- Leaflet Rotate CSS -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet-rotate@0.2.8/dist/leaflet-rotate.css" />
+  <link rel="stylesheet" href="[https://unpkg.com/leaflet-rotate@0.2.8/dist/leaflet-rotate.css](https://unpkg.com/leaflet-rotate@0.2.8/dist/leaflet-rotate.css)" />
 
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -375,20 +375,20 @@
   </div>
 
   <!-- Leaflet JS -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="[https://unpkg.com/leaflet@1.9.4/dist/leaflet.js](https://unpkg.com/leaflet@1.9.4/dist/leaflet.js)"></script>
   <!-- Leaflet Rotate JS -->
-  <script src="https://unpkg.com/leaflet-rotate@0.2.8/dist/leaflet-rotate.js"></script>
+  <script src="[https://unpkg.com/leaflet-rotate@0.2.8/dist/leaflet-rotate.js](https://unpkg.com/leaflet-rotate@0.2.8/dist/leaflet-rotate.js)"></script>
 
   <!-- Firebase SDKs -->
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+  <script src="[https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js](https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js)"></script>
+  <script src="[https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js](https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js)"></script>
+  <script src="[https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js](https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js)"></script>
 
   <script>
     const firebaseConfig = {
       apiKey: "AIzaSyCHZvFu6YPrrLB-ssTJ2gES_QaQASLVy9M",
       authDomain: "moto-taxi-sjn-d9b71.firebaseapp.com",
-      databaseURL: "https://moto-taxi-sjn-d9b71-default-rtdb.firebaseio.com",
+      databaseURL: "[https://moto-taxi-sjn-d9b71-default-rtdb.firebaseio.com](https://moto-taxi-sjn-d9b71-default-rtdb.firebaseio.com)",
       projectId: "moto-taxi-sjn-d9b71",
       storageBucket: "moto-taxi-sjn-d9b71.appspot.com",
       messagingSenderId: "13246123116",
@@ -460,15 +460,15 @@
     let valorEstimado = 0;
     let distanciaKm = 0;
 
-    const greenIcon = L.icon({ iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-green.png', iconSize: [25, 41], iconAnchor: [12, 41] });
-    const redIcon = L.icon({ iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-red.png', iconSize: [25, 41], iconAnchor: [12, 41] });
+    const greenIcon = L.icon({ iconUrl: '[https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-green.png](https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-green.png)', iconSize: [25, 41], iconAnchor: [12, 41] });
+    const redIcon = L.icon({ iconUrl: '[https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-red.png](https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-red.png)', iconSize: [25, 41], iconAnchor: [12, 41] });
 
     const iconesVeiculos = {
-      taxi: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="%23ffc107" stroke="%23000000" stroke-width="3"/><path d="M18 36 L22 24 L42 24 L46 36 Z" fill="%23222222"/><rect x="16" y="34" width="32" height="10" rx="3" fill="%23222222"/><circle cx="22" cy="44" r="6" fill="%23111"/><circle cx="42" cy="44" r="6" fill="%23111"/><path d="M24 24 L28 18 L36 18 L40 24 Z" fill="%23444"/></svg>`,
-      sedan: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="%232196f3" stroke="%23ffffff" stroke-width="3"/><path d="M16 38 L20 25 L44 25 L48 38 Z" fill="%23ffffff"/><rect x="14" y="36" width="36" height="10" rx="3" fill="%23ffffff"/><circle cx="21" cy="46" r="5" fill="%23111"/><circle cx="43" cy="46" r="5" fill="%23111"/></svg>`,
-      suv: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="%234caf50" stroke="%23ffffff" stroke-width="3"/><rect x="16" y="22" width="32" height="22" rx="4" fill="%23ffffff"/><circle cx="21" cy="46" r="6" fill="%23111"/><circle cx="43" cy="46" r="6" fill="%23111"/></svg>`,
-      moto: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="%23ff9800" stroke="%23ffffff" stroke-width="3"/><path d="M20 38 L30 26 L44 32" stroke="%23ffffff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="44" r="6" fill="%23111"/><circle cx="44" cy="44" r="6" fill="%23111"/><path d="M30 26 L36 20 L42 26" stroke="%23ffffff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
-      pin: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 64 64"><path d="M32 2 C18 2 8 12 8 26 C8 42 32 62 32 62 C32 62 56 42 56 26 C56 12 46 2 32 2 Z" fill="%23e91e63" stroke="%23fff" stroke-width="3"/><circle cx="32" cy="24" r="8" fill="%23fff"/></svg>`
+      taxi: `data:image/svg+xml;utf8,<svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" width="40" height="40" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="%23ffc107" stroke="%23000000" stroke-width="3"/><path d="M18 36 L22 24 L42 24 L46 36 Z" fill="%23222222"/><rect x="16" y="34" width="32" height="10" rx="3" fill="%23222222"/><circle cx="22" cy="44" r="6" fill="%23111"/><circle cx="42" cy="44" r="6" fill="%23111"/><path d="M24 24 L28 18 L36 18 L40 24 Z" fill="%23444"/></svg>`,
+      sedan: `data:image/svg+xml;utf8,<svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" width="40" height="40" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="%232196f3" stroke="%23ffffff" stroke-width="3"/><path d="M16 38 L20 25 L44 25 L48 38 Z" fill="%23ffffff"/><rect x="14" y="36" width="36" height="10" rx="3" fill="%23ffffff"/><circle cx="21" cy="46" r="5" fill="%23111"/><circle cx="43" cy="46" r="5" fill="%23111"/></svg>`,
+      suv: `data:image/svg+xml;utf8,<svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" width="40" height="40" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="%234caf50" stroke="%23ffffff" stroke-width="3"/><rect x="16" y="22" width="32" height="22" rx="4" fill="%23ffffff"/><circle cx="21" cy="46" r="6" fill="%23111"/><circle cx="43" cy="46" r="6" fill="%23111"/></svg>`,
+      moto: `data:image/svg+xml;utf8,<svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" width="40" height="40" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="%23ff9800" stroke="%23ffffff" stroke-width="3"/><path d="M20 38 L30 26 L44 32" stroke="%23ffffff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="44" r="6" fill="%23111"/><circle cx="44" cy="44" r="6" fill="%23111"/><path d="M30 26 L36 20 L42 26" stroke="%23ffffff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
+      pin: `data:image/svg+xml;utf8,<svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" width="40" height="40" viewBox="0 0 64 64"><path d="M32 2 C18 2 8 12 8 26 C8 42 32 62 32 62 C32 62 56 42 56 26 C56 12 46 2 32 2 Z" fill="%23e91e63" stroke="%23fff" stroke-width="3"/><circle cx="32" cy="24" r="8" fill="%23fff"/></svg>`
     };
 
     function getDriverIcon(escolha) {
@@ -593,13 +593,13 @@
 
       try {
         const viewbox = "-43.05,-21.50,-42.97,-21.58";
-        const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(queryCompleta)}&bounded=1&viewbox=${viewbox}&limit=1`;
+        const url = `[https://nominatim.openstreetmap.org/search?format=json&q=$](https://nominatim.openstreetmap.org/search?format=json&q=$){encodeURIComponent(queryCompleta)}&bounded=1&viewbox=${viewbox}&limit=1`;
         
         let res = await fetch(url);
         let data = await res.json();
 
         if (!data || data.length === 0) {
-          const fallbackUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(queryCompleta)}&limit=1`;
+          const fallbackUrl = `[https://nominatim.openstreetmap.org/search?format=json&q=$](https://nominatim.openstreetmap.org/search?format=json&q=$){encodeURIComponent(queryCompleta)}&limit=1`;
           res = await fetch(fallbackUrl);
           data = await res.json();
         }
@@ -988,13 +988,13 @@
           rotateControl: false
         }).setView(origem, 16);
         
-        passengerSatLayer = L.tileLayer('https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+        passengerSatLayer = L.tileLayer('https://{s}[.google.com/vt/lyrs=y&x=](https://.google.com/vt/lyrs=y&x=){x}&y={y}&z={z}', {
           maxZoom: 20,
           subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
-          attribution: '&copy; Google Satellite'
+          attribution: '&copy; Google Hybrid'
         });
 
-        passengerStreetLayer = L.tileLayer('https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+        passengerStreetLayer = L.tileLayer('https://{s}[.google.com/vt/lyrs=m&x=](https://.google.com/vt/lyrs=m&x=){x}&y={y}&z={z}', {
           maxZoom: 20,
           subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
           attribution: '&copy; Google Maps'
@@ -1194,7 +1194,7 @@
       if (!origem || !destino) return;
 
       try {
-        const url = `https://router.project-osrm.org/route/v1/driving/${origem[1]},${origem[0]};${destino[1]},${destino[0]}?overview=full&geometries=geojson`;
+        const url = `[https://router.project-osrm.org/route/v1/driving/$](https://router.project-osrm.org/route/v1/driving/$){origem[1]},${origem[0]};${destino[1]},${destino[0]}?overview=full&geometries=geojson`;
         const res = await fetch(url, { headers: { 'User-Agent': 'Uber32-App' } });
         const data = await res.json();
 
@@ -1418,7 +1418,7 @@
 
       let coords = [posMotorista, posPassageiro];
       try {
-        const url = `https://router.project-osrm.org/route/v1/driving/${posMotorista[1]},${posMotorista[0]};${posPassageiro[1]},${posPassageiro[0]}?overview=full&geometries=geojson`;
+        const url = `[https://router.project-osrm.org/route/v1/driving/$](https://router.project-osrm.org/route/v1/driving/$){posMotorista[1]},${posMotorista[0]};${posPassageiro[1]},${posPassageiro[0]}?overview=full&geometries=geojson`;
         const res = await fetch(url);
         const data = await res.json();
         if (data.routes && data.routes.length > 0) {
@@ -1438,7 +1438,7 @@
       if (!passengerMap) return;
       let coords = [posAtual, posDestino];
       try {
-        const url = `https://router.project-osrm.org/route/v1/driving/${posAtual[1]},${posAtual[0]};${posDestino[1]},${posDestino[0]}?overview=full&geometries=geojson`;
+        const url = `[https://router.project-osrm.org/route/v1/driving/$](https://router.project-osrm.org/route/v1/driving/$){posAtual[1]},${posAtual[0]};${posDestino[1]},${posDestino[0]}?overview=full&geometries=geojson`;
         const res = await fetch(url);
         const data = await res.json();
         if (data.routes && data.routes.length > 0) {
@@ -1454,7 +1454,7 @@
       if (!passengerMap) return;
       let coords = [posMotorista, posDestino];
       try {
-        const url = `https://router.project-osrm.org/route/v1/driving/${posMotorista[1]},${posMotorista[0]};${posDestino[1]},${posDestino[0]}?overview=full&geometries=geojson`;
+        const url = `[https://router.project-osrm.org/route/v1/driving/$](https://router.project-osrm.org/route/v1/driving/$){posMotorista[1]},${posMotorista[0]};${posDestino[1]},${posDestino[0]}?overview=full&geometries=geojson`;
         const res = await fetch(url);
         const data = await res.json();
         if (data.routes && data.routes.length > 0) {
@@ -1476,13 +1476,13 @@
           bearing: 0
         }).setView(driverPos, 17);
         
-        driverSatLayer = L.tileLayer('https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+        driverSatLayer = L.tileLayer('https://{s}[.google.com/vt/lyrs=y&x=](https://.google.com/vt/lyrs=y&x=){x}&y={y}&z={z}', {
           maxZoom: 20,
           subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
-          attribution: '&copy; Google Satellite'
+          attribution: '&copy; Google Hybrid'
         });
 
-        driverStreetLayer = L.tileLayer('https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+        driverStreetLayer = L.tileLayer('https://{s}[.google.com/vt/lyrs=m&x=](https://.google.com/vt/lyrs=m&x=){x}&y={y}&z={z}', {
           maxZoom: 20,
           subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
           attribution: '&copy; Google Maps'
@@ -1747,7 +1747,7 @@
               .bindTooltip(`Destino: ${ride.passageiroNome}`, { direction: 'top', className: 'map-name-tooltip' });
 
             try {
-              const url = `https://router.project-osrm.org/route/v1/driving/${ride.origemLng},${ride.origemLat};${ride.destinoLng},${ride.destinoLat}?overview=full&geometries=geojson`;
+              const url = `[https://router.project-osrm.org/route/v1/driving/$](https://router.project-osrm.org/route/v1/driving/$){ride.origemLng},${ride.origemLat};${ride.destinoLng},${ride.destinoLat}?overview=full&geometries=geojson`;
               const res = await fetch(url);
               const data = await res.json();
               if (data.routes && data.routes.length > 0) {
@@ -1808,7 +1808,7 @@
 
       let coords = [posAtualMotorista, pontoAlvo];
       try {
-        const url = `https://router.project-osrm.org/route/v1/driving/${posAtualMotorista[1]},${posAtualMotorista[0]};${pontoAlvo[1]},${pontoAlvo[0]}?overview=full&geometries=geojson`;
+        const url = `[https://router.project-osrm.org/route/v1/driving/$](https://router.project-osrm.org/route/v1/driving/$){posAtualMotorista[1]},${posAtualMotorista[0]};${pontoAlvo[1]},${pontoAlvo[0]}?overview=full&geometries=geojson`;
         const res = await fetch(url);
         const data = await res.json();
         if (data.routes && data.routes.length > 0) {
