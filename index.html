@@ -401,8 +401,7 @@
 
     auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
 
-    // SUBSTITUA PELO SEU USER UID DO FIREBASE AUTHENTICATION
-    const ADMIN_UID = "COLE_SEU_UID_AQUI";
+    const ADMIN_UID = "miUwxvFlFIOSgocw1cqTi0eD2B73";
 
     let TAXA_MINIMA = 6.68;
     let PRECO_POR_KM = 2.50;
@@ -442,6 +441,7 @@
     let dRouteLayerGroup = null;
     let driverFirstCenter = false;
     let previousDriverPos = null;
+    let currentDriverBearing = 0;
 
     let passengerSatLayer, passengerStreetLayer, passengerIsSat = true;
     let driverSatLayer, driverStreetLayer, driverIsSat = true;
@@ -492,6 +492,24 @@
       const brng = Math.atan2(y, x) * 180 / Math.PI;
 
       return (brng + 360) % 360;
+    }
+
+    function calcularCentroCameraAdiante(pos, bearingDeg, distanciaMetros = 120) {
+      const R = 6378137;
+      const brng = bearingDeg * Math.PI / 180;
+      const lat1 = pos[0] * Math.PI / 180;
+      const lon1 = pos[1] * Math.PI / 180;
+
+      const lat2 = Math.asin(
+        Math.sin(lat1) * Math.cos(distanciaMetros / R) +
+        Math.cos(lat1) * Math.sin(distanciaMetros / R) * Math.cos(brng)
+      );
+      const lon2 = lon1 + Math.atan2(
+        Math.sin(brng) * Math.sin(distanciaMetros / R) * Math.cos(lat1),
+        Math.cos(distanciaMetros / R) - Math.sin(lat1) * Math.sin(lat2)
+      );
+
+      return [lat2 * 180 / Math.PI, lon2 * 180 / Math.PI];
     }
 
     function calcularDistanciaKmSimples(p1, p2) {
@@ -1487,30 +1505,37 @@
           const lat = position.coords.latitude;
           const lng = position.coords.longitude;
           const heading = position.coords.heading;
-          driverPos = [lat, lng];
-          
-          let bearingCalculado = 0;
+          const speed = position.coords.speed;
+          const novaPos = [lat, lng];
 
-          if (heading !== null && !isNaN(heading) && heading !== undefined) {
-            bearingCalculado = heading;
-          } else if (previousDriverPos) {
-            const dist = L.latLng(driverPos).distanceTo(L.latLng(previousDriverPos));
-            if (dist > 1) {
-              bearingCalculado = calcularAnguloMovimento(previousDriverPos, driverPos);
+          const distMetros = previousDriverPos ? L.latLng(novaPos).distanceTo(L.latLng(previousDriverPos)) : 0;
+          const emMovimento = (speed !== null && !isNaN(speed)) ? speed > 1.4 : distMetros > 4;
+
+          if (emMovimento) {
+            if (heading !== null && !isNaN(heading) && heading !== undefined) {
+              currentDriverBearing = heading;
+            } else if (previousDriverPos && distMetros > 4) {
+              currentDriverBearing = calcularAnguloMovimento(previousDriverPos, novaPos);
             }
+            previousDriverPos = novaPos;
+          } else if (!previousDriverPos) {
+            previousDriverPos = novaPos;
           }
 
+          driverPos = novaPos;
+
+          const mapBearing = (360 - currentDriverBearing) % 360;
           if (driverMap && typeof driverMap.setBearing === 'function') {
-            driverMap.setBearing(bearingCalculado);
+            driverMap.setBearing(mapBearing);
           }
 
-          previousDriverPos = driverPos;
+          const centroCamera = calcularCentroCameraAdiante(driverPos, currentDriverBearing, 120);
 
           if (!driverFirstCenter) {
-            driverMap.setView(driverPos, 17);
+            driverMap.setView(centroCamera, 17);
             driverFirstCenter = true;
           } else {
-            driverMap.panTo(driverPos);
+            driverMap.panTo(centroCamera, { animate: true, duration: 0.85, easeLinearity: 0.5 });
           }
 
           dSelfMarker.setLatLng(driverPos);
@@ -1529,7 +1554,7 @@
                 nome: currentUser.name,
                 placa: currentUser.plate,
                 iconeVeiculo: currentUser.iconStyle,
-                heading: bearingCalculado,
+                heading: currentDriverBearing,
                 timestamp: Date.now()
               });
             }
